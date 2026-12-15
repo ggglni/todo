@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.todo.ggglni.xyz; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f1f3d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Todo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <title>Todo</title>
+</head>
+<body>
+  <!-- Login -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <h1>Todo</h1>
+      <label>Email
+        <input id="login-email" type="email" name="email" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-navy">Log in</button>
+    </form>
+  </main>
+
+  <!-- Board -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <h1>Todo</h1>
+      <div class="topbar-actions">
+        <button id="new-task" class="btn btn-red">+ New task</button>
+        <button id="logout" class="btn btn-ghost-light">Log out</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search tasks and updates" aria-label="Search tasks and updates">
+      <select id="label-filter" aria-label="Filter by label"><option value="">All labels</option></select>
+      <div class="segmented" role="group" aria-label="Group by">
+        <button data-group="status" aria-pressed="true">By status</button>
+        <button data-group="label" aria-pressed="false">By label</button>
+      </div>
+      <label class="check"><input id="show-done" type="checkbox"> Show done</label>
+      <span id="sync" class="sync" aria-live="polite">Connecting…</span>
+    </div>
+
+    <main id="board" class="board" aria-label="Tasks"></main>
+  </div>
+
+  <!-- Task drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-labelledby="d-title" role="dialog">
+    <div class="drawer-head">
+      <input id="d-title" class="d-title" type="text" maxlength="200" aria-label="Title" placeholder="Task title">
+      <button id="d-close" class="icon-btn" aria-label="Close">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="grid2">
+        <label class="field">Category
+          <input id="d-label" type="text" maxlength="40" list="label-options" autocomplete="off" placeholder="e.g. Clients">
+          <datalist id="label-options"></datalist>
+        </label>
+        <label class="field">Deadline
+          <input id="d-due" type="date">
+        </label>
+      </div>
+
+      <label class="field">Next thing to do
+        <input id="d-next" type="text" maxlength="300" placeholder="e.g. Chase legal on the draft opinion">
+      </label>
+
+      <section class="progress-edit">
+        <h3>Progress</h3>
+        <div class="progress-row">
+          <span id="d-progress-num" class="big-pct">0%</span>
+          <input id="d-progress" type="range" min="0" max="100" step="1" value="0" aria-label="Progress">
+        </div>
+        <div class="quick" id="d-quick">
+          <button data-p="0">0%</button><button data-p="10">10%</button><button data-p="25">25%</button>
+          <button data-p="50">50%</button><button data-p="75">75%</button><button data-p="90">90%</button>
+          <button data-p="100">100%</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>What I did</h3>
+        <form id="u-form" class="update-box">
+          <textarea id="u-body" rows="3" maxlength="2000" placeholder="Call with the bank, sent draft to legal…" aria-label="What I did"></textarea>
+          <div class="update-row">
+            <input id="u-date" type="date" aria-label="Date" required>
+            <button type="submit" class="btn btn-navy">Add update</button>
+          </div>
+        </form>
+        <ul id="d-updates" class="updates"></ul>
+      </section>
+
+      <label class="field">Notes
+        <textarea id="d-notes" rows="4" maxlength="10000"></textarea>
+      </label>
+
+      <div class="drawer-foot">
+        <span id="d-status" class="d-status"></span>
+        <button id="d-delete" class="btn btn-danger">Delete task</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="vendor/pocketbase.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
