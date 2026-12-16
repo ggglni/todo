@@ -6,6 +6,7 @@ A personal task board: columns by progress (To start / In progress / Done), labe
 - **Data:** PocketBase at https://api.todo.ggglni.xyz (admin at `/_/`), running on hermes-1
 
 The app is plain HTML/CSS/JS with no build step. Every push to `main` deploys it.
+When you change `app.css` or `app.js`, bump the `?v=` number on them in `index.html` so browsers fetch the new files.
 
 ## Files
 
