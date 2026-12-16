@@ -18,7 +18,7 @@ The app is plain HTML/CSS/JS with no build step. Every push to `main` deploys it
 
 ## Data model
 
-**tasks**: `title`, `label` (free text; colour is assigned in the app), `progress` (0–100), `due` (date), `next` (next thing to do), `notes`.
+**tasks**: `title`, `board` (`personal` or `hercle`; empty counts as personal, Hercle cards are tinted), `label` (free text; colour is assigned in the app), `progress` (0–100), `due` (date), `next` (next thing to do), `notes`.
 The column comes from progress: 0 = To start, 1–99 = In progress, 100 = Done.
 
 **task_updates**: `task` (relation, deleted with its task), `body`, `date`, `progress` (progress at the time of the update).
@@ -42,7 +42,7 @@ POST https://api.todo.ggglni.xyz/api/collections/agents/auth-with-password
 
 # then send the token as the Authorization header:
 GET   /api/collections/tasks/records?sort=due&filter=progress<100
-POST  /api/collections/tasks/records            {"title": "...", "label": "Clients", "progress": 0, "due": "2027-01-30 00:00:00.000Z"}
+POST  /api/collections/tasks/records            {"title": "...", "board": "hercle", "label": "Clients", "progress": 0, "due": "2027-01-30 00:00:00.000Z"}
 PATCH /api/collections/tasks/records/<id>       {"progress": 50, "next": "Chase legal"}
 POST  /api/collections/task_updates/records     {"task": "<id>", "body": "Call with the bank", "date": "2026-12-15 00:00:00.000Z", "progress": 50}
 ```
