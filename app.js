@@ -528,7 +528,12 @@
 
   (async () => {
     if (pb.authStore.isValid && pb.authStore.record?.collectionName === "users") {
-      try { await pb.collection("users").authRefresh(); return; } catch { pb.authStore.clear(); }
+      try { await pb.collection("users").authRefresh(); return; }
+      catch (err) {
+        // Only a rejected session logs you out. No signal or a server hiccup keeps you logged in.
+        if (err?.status === 401 || err?.status === 403 || err?.status === 404) { pb.authStore.clear(); }
+        else { await showApp(); return; }
+      }
     }
     showLogin();
   })();
