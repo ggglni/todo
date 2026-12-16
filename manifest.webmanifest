@@ -1,6 +1,6 @@
 {
-  "name": "Todo",
-  "short_name": "Todo",
+  "name": "gg todo",
+  "short_name": "gg todo",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0f1f3d",
