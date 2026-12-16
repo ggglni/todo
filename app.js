@@ -248,7 +248,7 @@
     const p = Math.max(0, Math.min(100, t.progress || 0));
     const due = dueText(t);
     const last = updatesFor(t.id)[0];
-    const hercle = t.board === "hercle";
+    const hercle = boardOf(t) === "hercle";
     const node = el("article", { class: "card" + (hercle ? " hercle" : ""), tabIndex: 0, role: "button", style: `--c:${color}`, "aria-label": `Open ${t.title} (${hercle ? "Hercle" : "Personal"})` },
       t.label ? el("span", { class: "chip" }, t.label) : null,
       el("div", { class: "card-title" }, t.title),
@@ -316,6 +316,8 @@
 
   function closeDrawer() {
     if (!state.openId) return;
+    // Blur first so a field being typed in fires its "change" (and saves) while the task is still open.
+    if (drawer.contains(document.activeElement)) document.activeElement.blur();
     flushNotes();
     state.openId = null;
     drawer.classList.remove("open");
@@ -333,7 +335,7 @@
     set("d-label", t.label || "");
     set("d-due", day(t.due));
     set("d-next", t.next || "");
-    showBoard(t.board === "hercle" ? "hercle" : "personal");
+    showBoard(boardOf(t));
     set("d-notes", t.notes || "");
     showProgress(t.progress || 0);
     renderUpdates();
@@ -370,8 +372,7 @@
   document.querySelectorAll(".board-switch button").forEach((x) => x.addEventListener("click", () => {
     const t = state.tasks.get(state.openId);
     if (!t) return;
-    const was = t.board === "hercle" ? "hercle" : "personal";
-    if (x.dataset.board === was) return;
+    if (x.dataset.board === boardOf(t)) return;
     showBoard(x.dataset.board);
     saveTask(t.id, { board: x.dataset.board }).catch(() => fillDrawer(true));
   }));
