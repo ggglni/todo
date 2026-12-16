@@ -20,6 +20,7 @@
     updates: new Map(),   // id -> task_update
     group: pref("group", "status"),
     showDone: pref("showDone", "1") === "1",
+    show: pref("show", "all"),   // all | personal | hercle
     label: "",
     search: "",
     openId: null,
@@ -43,6 +44,7 @@
     return n;
   }
 
+  const boardOf = (t) => (t.board === "hercle" ? "hercle" : "personal");
   const statusOf = (t) => { const p = t.progress || 0; return p >= 100 ? "done" : p > 0 ? "doing" : "todo"; };
   const day = (v) => (v ? String(v).slice(0, 10) : "");
   const toPb = (d) => (d ? d + " 00:00:00.000Z" : "");
@@ -164,6 +166,7 @@
     const q = state.search.trim().toLowerCase();
     return [...state.tasks.values()].filter((t) => {
       if (!state.showDone && statusOf(t) === "done") return false;
+      if (state.show !== "all" && boardOf(t) !== state.show) return false;
       if (state.label && (t.label || "").trim().toLowerCase() !== state.label) return false;
       if (!q) return true;
       const hay = [t.title, t.label, t.next, t.notes, ...updatesFor(t.id).map((u) => u.body)].join(" ").toLowerCase();
@@ -262,21 +265,25 @@
 
   $("search").addEventListener("input", (e) => { state.search = e.target.value; render(); });
   $("label-filter").addEventListener("change", (e) => { state.label = e.target.value; render(); });
-  document.querySelectorAll(".toolbar .segmented button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".toolbar [data-show]").forEach((b) => b.addEventListener("click", () => {
+    state.show = b.dataset.show; setPref("show", state.show); syncToolbar(); render();
+  }));
+  document.querySelectorAll(".toolbar [data-group]").forEach((b) => b.addEventListener("click", () => {
     state.group = b.dataset.group; setPref("group", state.group); syncToolbar(); render();
   }));
   $("show-done").addEventListener("change", (e) => {
     state.showDone = e.target.checked; setPref("showDone", state.showDone ? "1" : "0"); render();
   });
   function syncToolbar() {
-    document.querySelectorAll(".toolbar .segmented button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === state.group)));
+    document.querySelectorAll(".toolbar [data-group]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === state.group)));
+    document.querySelectorAll(".toolbar [data-show]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === state.show)));
     $("show-done").checked = state.showDone;
   }
 
   $("new-task").addEventListener("click", async () => {
     $("new-task").disabled = true;
     try {
-      const rec = await pb.collection("tasks").create({ title: "New task", board: "personal", progress: 0 });
+      const rec = await pb.collection("tasks").create({ title: "New task", board: state.show === "hercle" ? "hercle" : "personal", progress: 0 });
       state.tasks.set(rec.id, rec);
       render();
       openDrawer(rec.id);

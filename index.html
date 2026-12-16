@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="app.css?v=7">
+  <link rel="stylesheet" href="app.css?v=8">
   <title>gg todo</title>
 </head>
 <body>
@@ -52,7 +52,11 @@
         <button data-group="label" aria-pressed="false">By label</button>
       </div>
       <label class="check"><input id="show-done" type="checkbox"> Show done</label>
-      <span class="legend" aria-label="Card colours"><span class="dot personal"></span>Personal <span class="dot hercle"></span>Hercle</span>
+      <div class="segmented board-filter" role="group" aria-label="Show tasks from">
+        <button data-show="all" aria-pressed="true">All</button>
+        <button data-show="personal" aria-pressed="false"><span class="dot personal"></span>Personal</button>
+        <button data-show="hercle" aria-pressed="false"><span class="dot hercle"></span>Hercle</button>
+      </div>
       <span id="sync" class="sync" aria-live="polite">Connecting…</span>
     </div>
 
@@ -122,6 +126,6 @@
   </aside>
 
   <script src="vendor/pocketbase.umd.js?v=0.29.0"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
