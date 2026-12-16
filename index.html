@@ -52,6 +52,7 @@
         <button data-group="label" aria-pressed="false">By label</button>
       </div>
       <label class="check"><input id="show-done" type="checkbox"> Show done</label>
+      <span class="legend" aria-label="Card colours"><span class="dot personal"></span>Personal <span class="dot hercle"></span>Hercle</span>
       <span id="sync" class="sync" aria-live="polite">Connecting…</span>
     </div>
 
@@ -66,6 +67,10 @@
       <button id="d-close" class="icon-btn" aria-label="Close">×</button>
     </div>
     <div class="drawer-body">
+      <div class="segmented board-switch" role="group" aria-label="Board">
+        <button type="button" data-board="personal" aria-pressed="true">Personal</button>
+        <button type="button" data-board="hercle" aria-pressed="false">Hercle</button>
+      </div>
       <div class="grid2">
         <label class="field">Category
           <input id="d-label" type="text" maxlength="40" list="label-options" autocomplete="off" placeholder="e.g. Clients">

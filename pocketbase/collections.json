@@ -40,6 +40,21 @@
         "type": "text"
       },
       {
+        "help": "",
+        "hidden": false,
+        "id": "select1482042183",
+        "maxSelect": 1,
+        "name": "board",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "select",
+        "values": [
+          "personal",
+          "hercle"
+        ]
+      },
+      {
         "autogeneratePattern": "",
         "help": "",
         "hidden": false,

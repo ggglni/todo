@@ -245,7 +245,8 @@
     const p = Math.max(0, Math.min(100, t.progress || 0));
     const due = dueText(t);
     const last = updatesFor(t.id)[0];
-    const node = el("article", { class: "card", tabIndex: 0, role: "button", style: `--c:${color}`, "aria-label": "Open " + t.title },
+    const hercle = t.board === "hercle";
+    const node = el("article", { class: "card" + (hercle ? " hercle" : ""), tabIndex: 0, role: "button", style: `--c:${color}`, "aria-label": `Open ${t.title} (${hercle ? "Hercle" : "Personal"})` },
       t.label ? el("span", { class: "chip" }, t.label) : null,
       el("div", { class: "card-title" }, t.title),
       el("div", { class: "card-due" + (due.overdue ? " overdue" : "") }, due.text),
@@ -275,7 +276,7 @@
   $("new-task").addEventListener("click", async () => {
     $("new-task").disabled = true;
     try {
-      const rec = await pb.collection("tasks").create({ title: "New task", progress: 0 });
+      const rec = await pb.collection("tasks").create({ title: "New task", board: "personal", progress: 0 });
       state.tasks.set(rec.id, rec);
       render();
       openDrawer(rec.id);
@@ -325,6 +326,7 @@
     set("d-label", t.label || "");
     set("d-due", day(t.due));
     set("d-next", t.next || "");
+    showBoard(t.board === "hercle" ? "hercle" : "personal");
     set("d-notes", t.notes || "");
     showProgress(t.progress || 0);
     renderUpdates();
@@ -353,6 +355,19 @@
   bindField("d-label", "label", (v) => v.trim());
   bindField("d-due", "due", (v) => toPb(v));
   bindField("d-next", "next", (v) => v.trim());
+
+  // Personal / Hercle switch
+  function showBoard(b) {
+    document.querySelectorAll(".board-switch button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.board === b)));
+  }
+  document.querySelectorAll(".board-switch button").forEach((x) => x.addEventListener("click", () => {
+    const t = state.tasks.get(state.openId);
+    if (!t) return;
+    const was = t.board === "hercle" ? "hercle" : "personal";
+    if (x.dataset.board === was) return;
+    showBoard(x.dataset.board);
+    saveTask(t.id, { board: x.dataset.board }).catch(() => fillDrawer(true));
+  }));
   $("d-title").addEventListener("change", () => {
     const t = state.tasks.get(state.openId);
     const v = $("d-title").value.trim();
