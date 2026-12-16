@@ -184,3 +184,12 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: none;
   .grid2 { grid-template-columns: 1fr; }
   .big-pct { font-size: 2.1rem; min-width: 4.6rem; }
 }
+
+/* Phones: never scroll sideways. 16px fields stop iPhone Safari from zooming in on tap
+   (that zoom is what lets the page slide left/right); clip any stray overflow as a safety net. */
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+@media (max-width: 640px), (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+  .d-title { font-size: 1.35rem !important; }
+}
