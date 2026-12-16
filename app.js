@@ -262,14 +262,14 @@
 
   $("search").addEventListener("input", (e) => { state.search = e.target.value; render(); });
   $("label-filter").addEventListener("change", (e) => { state.label = e.target.value; render(); });
-  document.querySelectorAll(".segmented button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".toolbar .segmented button").forEach((b) => b.addEventListener("click", () => {
     state.group = b.dataset.group; setPref("group", state.group); syncToolbar(); render();
   }));
   $("show-done").addEventListener("change", (e) => {
     state.showDone = e.target.checked; setPref("showDone", state.showDone ? "1" : "0"); render();
   });
   function syncToolbar() {
-    document.querySelectorAll(".segmented button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === state.group)));
+    document.querySelectorAll(".toolbar .segmented button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === state.group)));
     $("show-done").checked = state.showDone;
   }
 
