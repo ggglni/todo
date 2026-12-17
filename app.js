@@ -58,7 +58,10 @@
     const withYear = forceYear || d.slice(0, 4) !== today().slice(0, 4);
     return dt.toLocaleDateString("en-GB", withYear ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" });
   }
-  // Colours are handed out in alphabetical label order, so labels stay distinct (up to 10).
+  // Colours are handed out in the order labels first appeared (oldest task first), so a new
+  // label takes the next free colour and never shifts the existing ones. The first labels keep
+  // the colours they had when colours were still assigned alphabetically.
+  const LEGACY_COLORS = [5, 4, 6, 0, 1, 2, 3];
   let labelColors = new Map();
   function labelColor(label) {
     if (!label) return "#56627a";
@@ -224,7 +227,14 @@
       if (l && !labels.has(l.toLowerCase())) labels.set(l.toLowerCase(), l);
     }
     const sorted = [...labels.entries()].sort(([a], [b]) => a.localeCompare(b));
-    labelColors = new Map(sorted.map(([k], i) => [k, PALETTE[i % PALETTE.length]]));
+    const firstSeen = new Map();
+    for (const t of state.tasks.values()) {
+      const k = (t.label || "").trim().toLowerCase();
+      if (k && (!firstSeen.has(k) || t.created < firstSeen.get(k))) firstSeen.set(k, t.created);
+    }
+    const byAge = [...firstSeen.keys()].sort((a, b) => firstSeen.get(a).localeCompare(firstSeen.get(b)) || a.localeCompare(b));
+    const order = [...LEGACY_COLORS, ...PALETTE.keys()].filter((i, n, a) => a.indexOf(i) === n);
+    labelColors = new Map(byAge.map((k, i) => [k, PALETTE[order[i % order.length]]]));
     const sel = $("label-filter");
     const cur = state.label;
     sel.replaceChildren(el("option", { value: "" }, "All labels"), ...sorted.map(([k, v]) => el("option", { value: k }, v)));
